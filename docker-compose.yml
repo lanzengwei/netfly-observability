@@ -1,0 +1,111 @@
+services:
+  demo:
+    build:
+      context: .
+      dockerfile: demo/Dockerfile
+    environment:
+      APP_NAME: netfly-demo
+      APP_ENV: dev
+      OBSERVABILITY_ENABLED: "true"
+      OBS_SERVICE_NAME: netfly-demo
+      OBS_PROJECT: netfly
+      OBS_ENV: dev
+      OBS_DEMO_ENABLED: "true"
+      OBS_TRACE_ENABLED: "true"
+      OBS_TRACE_SAMPLE_RATE: "1"
+      OBS_JAEGER_ENDPOINT: http://jaeger:9411/api/v2/spans
+      OBS_LOGGING_ENABLED: "true"
+      OBS_METRICS_ENABLED: "true"
+      OBS_CAPTURE_ENABLED: "true"
+      OBS_CAPTURE_RESPONSE: "true"
+    ports:
+      - "9501:9501"
+    volumes:
+      - demo-logs:/opt/www/runtime/logs
+    depends_on:
+      - jaeger
+      - prometheus
+      - loki
+
+  demo-loadgen:
+    image: curlimages/curl:8.10.1
+    profiles: ["demo-data"]
+    depends_on:
+      - demo
+    command:
+      - sh
+      - -lc
+      - |
+        i=0
+        while true; do
+          i=$$((i+1))
+          case $$((i % 20)) in
+            0) path=/error ;;
+            1) path=/ ;;
+            2|3|4|5|6|7) path=/order ;;
+            8|9) path=/grpc-demo ;;
+            *) path=/simulate ;;
+          esac
+          curl -s -o /dev/null -w "$$i $$path %{http_code}\n" "http://demo:9501$$path" || true
+          sleep 0.2
+        done
+
+  jaeger:
+    image: jaegertracing/all-in-one:1.57
+    command:
+      - --sampling.strategies-file=/etc/jaeger/sampling.json
+    environment:
+      COLLECTOR_ZIPKIN_HOST_PORT: :9411
+    volumes:
+      - ./docker/jaeger/sampling.json:/etc/jaeger/sampling.json:ro
+    ports:
+      - "16686:16686"
+      - "9411:9411"
+
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.retention.time=24h
+    volumes:
+      - ./docker/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports:
+      - "9090:9090"
+
+  loki:
+    image: grafana/loki:3.2.1
+    command: -config.file=/etc/loki/loki.yml
+    volumes:
+      - ./docker/loki/loki.yml:/etc/loki/loki.yml:ro
+    ports:
+      - "3100:3100"
+
+  promtail:
+    image: grafana/promtail:3.2.1
+    command: -config.file=/etc/promtail/promtail.yml
+    volumes:
+      - ./docker/promtail/promtail.yml:/etc/promtail/promtail.yml:ro
+      - demo-logs:/var/log/hyperf:ro
+    depends_on:
+      - loki
+
+  grafana:
+    image: grafana/grafana:11.3.1
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: admin
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Admin
+    volumes:
+      - ./docker/grafana/provisioning/datasources:/etc/grafana/provisioning/datasources:ro
+      - ./docker/grafana/provisioning/dashboards:/etc/grafana/provisioning/dashboards:ro
+      - ./docker/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    ports:
+      - "3000:3000"
+    depends_on:
+      - prometheus
+      - loki
+      - jaeger
+
+volumes:
+  demo-logs:

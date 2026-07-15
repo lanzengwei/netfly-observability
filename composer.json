@@ -1,0 +1,29 @@
+{
+  "name": "netfly/hyperf-observability",
+  "description": "One-stop observability package for Hyperf with Jaeger tracing, Loki JSON logs and Prometheus metrics.",
+  "type": "library",
+  "license": "MIT",
+  "autoload": {
+    "psr-4": {
+      "Netfly\\HyperfObservability\\": "src/"
+    }
+  },
+  "extra": {
+    "hyperf": {
+      "config": "Netfly\\HyperfObservability\\ConfigProvider"
+    }
+  },
+  "require": {
+    "php": ">=7.4",
+    "hyperf/framework": "^2.2|^3.0",
+    "hyperf/http-server": "^2.2|^3.0",
+    "hyperf/di": "^2.2|^3.0",
+    "hyperf/logger": "^2.2|^3.0",
+    "monolog/monolog": "^2.0|^3.0",
+    "psr/http-message": "^1.0|^2.0",
+    "psr/http-server-middleware": "^1.0",
+    "psr/log": "^1.1|^2.0|^3.0"
+  },
+  "minimum-stability": "dev",
+  "prefer-stable": true
+}

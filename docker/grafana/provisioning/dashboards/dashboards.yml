@@ -1,0 +1,11 @@
+apiVersion: 1
+
+providers:
+  - name: Hyperf Observability
+    orgId: 1
+    folder: Hyperf Observability
+    type: file
+    disableDeletion: false
+    updateIntervalSeconds: 10
+    options:
+      path: /var/lib/grafana/dashboards
