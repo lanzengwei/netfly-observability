@@ -27,7 +27,7 @@
 | `GrpcAspect` | `App\Grpc\*::*` | GRPC |
 | `MySqlAspect` | `Hyperf\Database\Connection::*` | MySQL |
 | `RedisAspect` | `Hyperf\Redis\Redis::*` | Redis |
-| `RabbitMqAspect` | `Hyperf\Amqp\*::*` | MQ |
+| `RabbitMqAspect` | `App\Amqp\Consumer\*::consume`、`App\Amqp\Consumer\*::consumeMessage`，可通过 `OBS_AOP_RABBITMQ_CLASSES` 覆盖 | MQ |
 | `AsyncAspect` | `Hyperf\AsyncQueue\*::*` | 异步队列 |
 
 每个自动 span 会记录：

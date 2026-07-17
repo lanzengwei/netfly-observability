@@ -223,6 +223,7 @@ OBS_AOP_RABBITMQ_ENABLED=false
 | `aop.mysql` | `OBS_AOP_MYSQL_ENABLED` | `true` | MySQL 调用 span。 |
 | `aop.redis` | `OBS_AOP_REDIS_ENABLED` | `true` | Redis 调用 span。 |
 | `aop.rabbitmq` | `OBS_AOP_RABBITMQ_ENABLED` | `true` | RabbitMQ/MQ 调用 span。 |
+| `aop.rabbitmq_classes` | `OBS_AOP_RABBITMQ_CLASSES` | `App\Amqp\Consumer\*::consume,App\Amqp\Consumer\*::consumeMessage` | RabbitMQ AOP 匹配范围。不要配置为 `Hyperf\Amqp\*::*`，避免织入 `ConsumerManager`、`Builder` 等框架内部类。 |
 | `aop.async` | `OBS_AOP_ASYNC_ENABLED` | `true` | 异步队列 span。 |
 | `aop.route_blacklist` | `OBS_ROUTE_BLACKLIST` | `/metrics,/health` | 不需要采集的路由。 |
 | `aop.table_blacklist` | `OBS_TABLE_BLACKLIST` | 空 | 不需要采集详情的表名。 |

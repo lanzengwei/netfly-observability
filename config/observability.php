@@ -52,6 +52,7 @@ return [
         'mysql' => $bool('OBS_AOP_MYSQL_ENABLED', true),
         'redis' => $bool('OBS_AOP_REDIS_ENABLED', true),
         'rabbitmq' => $bool('OBS_AOP_RABBITMQ_ENABLED', true),
+        'rabbitmq_classes' => $csv('OBS_AOP_RABBITMQ_CLASSES', 'App\\Amqp\\Consumer\\*::consume,App\\Amqp\\Consumer\\*::consumeMessage'),
         'async' => $bool('OBS_AOP_ASYNC_ENABLED', true),
         'route_blacklist' => $csv('OBS_ROUTE_BLACKLIST', '/metrics,/health'),
         'table_blacklist' => $csv('OBS_TABLE_BLACKLIST', ''),
